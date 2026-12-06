@@ -1,0 +1,34 @@
+{
+  "title": "Machine learning methods",
+  "description": "A small knowledge graph: methods grouped by learning paradigm, with links between related methods.",
+  "labels": { "item": "method", "items": "methods", "area": "paradigm", "areas": "paradigms", "topic": "family", "topics": "families" },
+  "nodes": [
+    { "id": "supervised", "label": "Supervised learning", "type": "group", "description": "Learning a mapping from inputs to known outputs" },
+    { "id": "regression", "label": "Regression", "type": "group", "parent": "supervised" },
+    { "id": "classification", "label": "Classification", "type": "group", "parent": "supervised" },
+    { "id": "unsupervised", "label": "Unsupervised learning", "type": "group", "description": "Finding structure in data without labels" },
+    { "id": "reinforcement", "label": "Reinforcement learning", "type": "group", "description": "Learning to act from rewards" },
+
+    { "id": "linear-regression", "label": "Linear regression", "parent": "regression", "url": "https://en.wikipedia.org/wiki/Linear_regression",
+      "tags": ["linear", "interpretable"], "fields": { "Output": "A continuous value" } },
+    { "id": "logistic-regression", "label": "Logistic regression", "parent": "classification", "url": "https://en.wikipedia.org/wiki/Logistic_regression",
+      "tags": ["linear", "interpretable"], "fields": { "Output": "A class probability" } },
+    { "id": "decision-tree", "label": "Decision tree", "parent": ["classification", "regression"], "url": "https://en.wikipedia.org/wiki/Decision_tree_learning",
+      "tags": ["trees", "interpretable"], "fields": { "Output": "A class or a value, from a sequence of splits" } },
+    { "id": "random-forest", "label": "Random forest", "parent": ["classification", "regression"], "url": "https://en.wikipedia.org/wiki/Random_forest",
+      "tags": ["trees", "ensemble"] },
+    { "id": "k-means", "label": "k-means clustering", "parent": "unsupervised", "url": "https://en.wikipedia.org/wiki/K-means_clustering",
+      "tags": ["clustering"] },
+    { "id": "pca", "label": "Principal component analysis", "parent": "unsupervised", "url": "https://en.wikipedia.org/wiki/Principal_component_analysis",
+      "tags": ["linear", "dimensionality reduction"] },
+    { "id": "q-learning", "label": "Q-learning", "parent": "reinforcement", "url": "https://en.wikipedia.org/wiki/Q-learning",
+      "tags": ["value-based"] },
+    { "id": "policy-gradient", "label": "Policy gradient methods", "parent": "reinforcement", "url": "https://en.wikipedia.org/wiki/Policy_gradient_method",
+      "tags": ["policy-based"] }
+  ],
+  "links": [
+    { "source": "random-forest", "target": "decision-tree", "label": "ensemble of" },
+    { "source": "logistic-regression", "target": "linear-regression", "label": "generalises" },
+    { "source": "pca", "target": "k-means", "label": "often used before" }
+  ]
+}

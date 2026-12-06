@@ -1,0 +1,11 @@
+id,label,type,description,url,tags,base
+mother,Mother sauces,group,Base sauces that many others are built from,,,
+derived,Derived sauces,group,Made by adding ingredients to a mother sauce,,,
+bechamel,Béchamel,item,,https://en.wikipedia.org/wiki/B%C3%A9chamel_sauce,dairy,Milk and roux
+veloute,Velouté,item,,https://en.wikipedia.org/wiki/Velout%C3%A9_sauce,stock,Light stock and roux
+espagnole,Espagnole,item,,https://en.wikipedia.org/wiki/Espagnole_sauce,stock,Brown stock and roux
+hollandaise,Hollandaise,item,,https://en.wikipedia.org/wiki/Hollandaise_sauce,emulsion,Egg yolk and butter
+tomato,Tomato sauce,item,,https://en.wikipedia.org/wiki/Tomato_sauce,vegetable,Tomatoes
+mornay,Mornay,item,,https://en.wikipedia.org/wiki/Mornay_sauce,dairy; cheese,Béchamel with cheese
+bearnaise,Béarnaise,item,,https://en.wikipedia.org/wiki/B%C3%A9arnaise_sauce,emulsion,Hollandaise flavoured with tarragon and shallot
+demi-glace,Demi-glace,item,,https://en.wikipedia.org/wiki/Demi-glace,stock,Espagnole reduced with stock

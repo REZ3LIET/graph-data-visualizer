@@ -1,0 +1,12 @@
+source,target,relation
+mother,bechamel,contains
+mother,veloute,contains
+mother,espagnole,contains
+mother,hollandaise,contains
+mother,tomato,contains
+mornay,derived,part of
+bearnaise,derived,part of
+demi-glace,derived,part of
+mornay,bechamel,derived from
+bearnaise,hollandaise,derived from
+demi-glace,espagnole,derived from

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Knowledge graph from JSON · graph-data-visualizer</title>
+  <link rel="stylesheet" href="example.css">
+  <link rel="stylesheet" href="../src/graph-data-visualizer.css">
+  <script src="../src/graph-data-visualizer.js" defer></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">← All examples</a></nav>
+    <h1>Knowledge graph from JSON</h1>
+    <p class="lead">Nodes with <code>parent</code> (one or several) form the map; <code>links</code> that are not part of the tree show as <em>Related</em> in the side panel. Labels such as “method” and “paradigm” come from the JSON.</p>
+    <p class="stats" id="stats"></p>
+    <div data-graph-data-visualizer data-src="data/ml-graph.json" data-stats="#stats"></div>
+    <pre>&lt;div data-graph-data-visualizer data-src="data/ml-graph.json"&gt;&lt;/div&gt;</pre>
+  </main>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaScript API, two explorers on one page · graph-data-visualizer</title>
+  <link rel="stylesheet" href="example.css">
+  <link rel="stylesheet" href="../src/graph-data-visualizer.css">
+  <script src="../src/graph-data-visualizer.js" defer></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">← All examples</a></nav>
+    <h1>JavaScript API, two explorers on one page</h1>
+    <p class="lead">The first explorer is mounted from a data object; the second loads a file and keeps its open node in the URL hash under its own prefix (<code>#web/…</code>). The page-wide keys (/, F, Esc) go to whichever explorer you used last.</p>
+    <div id="first" data-theme="dark"></div>
+    <p class="stats" id="events">Events appear here.</p>
+    <div id="second"></div>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        GraphDataVisualizer.mount("#first", {
+          height: 420,
+          hash: false,
+          labels: { item: "planet", items: "planets" },
+          data: {
+            title: "Solar system",
+            nodes: [
+              { id: "inner", label: "Inner planets", type: "group", description: "Rocky planets inside the asteroid belt" },
+              { id: "outer", label: "Outer planets", type: "group", description: "Giant planets beyond the asteroid belt" },
+              { id: "mercury", label: "Mercury", parent: "inner", tags: ["no moons"] },
+              { id: "venus", label: "Venus", parent: "inner", tags: ["no moons"] },
+              { id: "earth", label: "Earth", parent: "inner", tags: ["moons"], fields: { Moons: "1" } },
+              { id: "mars", label: "Mars", parent: "inner", tags: ["moons"], fields: { Moons: "2" } },
+              { id: "jupiter", label: "Jupiter", parent: "outer", tags: ["moons", "gas giant"] },
+              { id: "saturn", label: "Saturn", parent: "outer", tags: ["moons", "gas giant"] },
+              { id: "uranus", label: "Uranus", parent: "outer", tags: ["moons", "ice giant"] },
+              { id: "neptune", label: "Neptune", parent: "outer", tags: ["moons", "ice giant"] }
+            ],
+            links: [{ source: "venus", target: "earth", label: "similar size to" }]
+          }
+        });
+        const second = GraphDataVisualizer.mount("#second", {
+          headings: "data/web-headings.md", items: "data/web-items.csv",
+          hashPrefix: "web", hash: true, labels: { item: "technology", items: "technologies" }
+        });
+        const log = document.getElementById("events");
+        document.addEventListener("gx:select", e => { log.textContent = "Selected: " + e.detail.label + " (" + e.detail.id + ")"; });
+        second.ready.then(x => x.setTags(["api"]));
+      });
+    </script>
+    <pre>GraphDataVisualizer.mount("#first", { data: { title, nodes, links }, labels: { item: "planet" }, hash: false });
+const second = GraphDataVisualizer.mount("#second", { headings: "…md", items: "…csv", hashPrefix: "web" });
+second.ready.then(x =&gt; x.setTags(["api"]));
+element.addEventListener("gx:select", e =&gt; console.log(e.detail));</pre>
+  </main>
+</body>
+</html>

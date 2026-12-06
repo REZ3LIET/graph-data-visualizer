@@ -1,0 +1,11 @@
+name,url,heading 1,heading 2,heading 3+,what it does,tags
+HTML,https://developer.mozilla.org/en-US/docs/Web/HTML,Structure,Markup,,Defines the structure and meaning of web content,core; standard
+ARIA,https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA,Structure,Accessibility,,Adds roles and states that assistive technologies can read,a11y; standard
+CSS Grid,https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout,Presentation,Layout,,Two-dimensional layout of rows and columns,css; layout
+Flexbox,https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout,Presentation,Layout,,"One-dimensional layout, along a row or a column",css; layout
+CSS transitions,https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_transitions,Presentation,Visual effects,,Animates property changes over time,css; animation
+JavaScript,https://developer.mozilla.org/en-US/docs/Web/JavaScript,Behaviour,Language,,The programming language of the web,core; language
+Fetch API,https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API,Behaviour,Browser APIs,,Makes network requests from scripts,api; network
+Service Worker API,https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API,Behaviour,Browser APIs,,"Runs scripts between the page and the network, e.g. for offline use",api; network; offline
+Web Animations API,https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API,Behaviour,Browser APIs,,Controls animations from scripts,api; animation
+Web Animations API,https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API,Presentation,Visual effects,,,

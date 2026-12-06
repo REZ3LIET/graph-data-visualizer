@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nodes + edges CSV · graph-data-visualizer</title>
+  <link rel="stylesheet" href="example.css">
+  <link rel="stylesheet" href="../src/graph-data-visualizer.css">
+  <script src="../src/graph-data-visualizer.js" defer></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">← All examples</a></nav>
+    <h1>Nodes + edges CSV</h1>
+    <p class="lead">The usual spreadsheet shape for knowledge graphs. Edges called <code>contains</code> or <code>part of</code> build the tree; other edges (here <em>derived from</em>) are listed under Related.</p>
+    <p class="stats" id="stats"></p>
+    <div data-graph-data-visualizer data-nodes="data/sauces-nodes.csv" data-edges="data/sauces-edges.csv"
+         data-title="French sauces" data-item-label="sauce" data-stats="#stats"></div>
+    <pre>&lt;div data-graph-data-visualizer data-nodes="data/sauces-nodes.csv" data-edges="data/sauces-edges.csv"
+     data-title="French sauces" data-item-label="sauce"&gt;&lt;/div&gt;</pre>
+  </main>
+</body>
+</html>

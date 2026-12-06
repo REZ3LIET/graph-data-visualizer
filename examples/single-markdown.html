@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Single markdown file · graph-data-visualizer</title>
+  <link rel="stylesheet" href="example.css">
+  <link rel="stylesheet" href="../src/graph-data-visualizer.css">
+  <script src="../src/graph-data-visualizer.js" defer></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">← All examples</a></nav>
+    <h1>Single markdown file</h1>
+    <p class="lead">Headings make the tree and bullets are items. Indented <code>Label: value</code> lines become fields, <code>Tags:</code> feeds the tag filter, and any other indented line is a note.</p>
+    <p class="stats" id="stats"></p>
+    <div data-graph-data-visualizer data-src="data/reading-list.md" data-item-label="book" data-stats="#stats"></div>
+    <pre>&lt;div data-graph-data-visualizer data-src="data/reading-list.md" data-item-label="book"&gt;&lt;/div&gt;</pre>
+  </main>
+</body>
+</html>

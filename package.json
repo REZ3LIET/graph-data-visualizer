@@ -1,0 +1,15 @@
+{
+  "name": "graph-data-visualizer",
+  "version": "0.1.0",
+  "description": "Drop-in mind-map explorer for taxonomies and knowledge graphs, from markdown, CSV or JSON. No dependencies, no build step.",
+  "license": "Apache-2.0",
+  "main": "src/graph-data-visualizer.js",
+  "style": "src/graph-data-visualizer.css",
+  "files": ["src", "docs", "README.md", "LICENSE", "CHANGELOG.md"],
+  "keywords": ["taxonomy", "knowledge-graph", "mind-map", "visualization", "markdown", "csv"],
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "serve": "python3 -m http.server 8080 --bind 127.0.0.1"
+  },
+  "engines": { "node": ">=18" }
+}

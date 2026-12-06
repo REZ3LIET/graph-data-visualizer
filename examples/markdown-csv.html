@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Headings markdown + items CSV · graph-data-visualizer</title>
+  <link rel="stylesheet" href="example.css">
+  <link rel="stylesheet" href="../src/graph-data-visualizer.css">
+  <script src="../src/graph-data-visualizer.js" defer></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">← All examples</a></nav>
+    <h1>Headings markdown + items CSV</h1>
+    <p class="lead">Headings and their descriptions live in a markdown file; items are rows in a CSV with <code>heading 1</code>, <code>heading 2</code> and <code>heading 3+</code> columns. Extra columns (here <em>what it does</em>) show in the side panel. <em>Web Animations API</em> has two rows, so it appears in two places.</p>
+    <p class="stats" id="stats"></p>
+    <div data-graph-data-visualizer
+         data-headings="data/web-headings.md"
+         data-items="data/web-items.csv"
+         data-item-label="technology" data-item-label-plural="technologies"
+         data-stats="#stats"></div>
+    <pre>&lt;div data-graph-data-visualizer
+     data-headings="data/web-headings.md"
+     data-items="data/web-items.csv"
+     data-item-label="technology" data-item-label-plural="technologies"&gt;&lt;/div&gt;</pre>
+  </main>
+</body>
+</html>
