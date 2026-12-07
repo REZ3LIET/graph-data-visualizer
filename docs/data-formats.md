@@ -47,6 +47,7 @@ This format suits a taxonomy you edit in a spreadsheet. It uses two files: `data
 | *any other column* | Shown as a field, with the column header as its heading (for example `task` or `year`). |
 
 - **An item in two places:** add a second row with the same name and url, and different headings. The two rows merge into one item, and the tags and fields of both rows are combined.
+- **Depth:** headings can go past `######`; each extra `#` is one level deeper.
 - **Unknown headings:** when a headings file is given, a heading in the CSV that the markdown doesn't have (usually a typo) is still shown. The browser console logs a warning naming the CSV row.
 - **Editing in Excel:** save as **CSV UTF-8**. Commas and quotes inside cells are fine, because Excel adds the quoting.
 
@@ -70,7 +71,7 @@ Use it with `data-src="taxonomy.md"`:
     - Any other indented line is a note.
 ```
 
-- `#` is the title. `##`, `###` and deeper levels are groups.
+- `#` is the title. `##`, `###` and deeper levels are groups. There is no depth limit: `#######` and beyond are headings too, though a standard markdown preview shows them as plain text.
 - A `> ` line describes the heading above it.
 - A bullet (`*`, `-` or `+`) is an item under the current heading.
 - Indented `Label: value` lines under an item are details:

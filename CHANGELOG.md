@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Markdown: headings deeper than `######` (`#######`, …) are read as deeper levels. Before, such a line became an item named "####### …" and its description went to the heading above.
+
 ## 0.1.0 — 2026-12-06
 
 First version, extracted from the metacognition taxonomy page on the author's portfolio site.

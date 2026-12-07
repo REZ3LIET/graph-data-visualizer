@@ -156,7 +156,9 @@
     // <!-- comments --> are ignored, so the file can carry notes for whoever edits it
     for (const raw of String(markdown).replace(/<!--[\s\S]*?-->/g, '').split(/\r?\n/)) {
       if (!raw.trim()) continue;
-      const heading = /^(#{1,6})\s+(.*)$/.exec(raw);
+      // any number of "#": unlike CommonMark, "#######" and deeper are headings too, so the tree can
+      // go past six levels
+      const heading = /^(#+)\s+(.*)$/.exec(raw);
       if (heading) {
         flush();
         const level = heading[1].length;

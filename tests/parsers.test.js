@@ -49,6 +49,15 @@ test('markdown: inline maths and HTML comments', () => {
   assert.ok(!g.nodes.some(n => /note/.test(n.label)));
 });
 
+test('markdown: headings deeper than ###### are still headings', () => {
+  const g = GX.buildGraph({ markdown: '# T\n## A\n### B\n#### C\n##### D\n###### E\n####### F\n> About F\n######## G\n* Deep\n' });
+  const f = g.nodes.find(n => n.label === 'F');
+  assert.equal(f.type, 'group');
+  assert.equal(f.description, 'About F');
+  assert.equal(g.nodes.find(n => n.label === 'E').description, '');
+  assert.deepEqual(outline(g).slice(-3), ['            # F', '              # G', '                - Deep']);
+});
+
 test('headings markdown + items CSV: heading columns, extra fields, two placements', () => {
   const g = GX.buildGraph({ markdown: example('web-headings.md'), itemsCsv: example('web-items.csv') });
   assert.deepEqual(g.warnings, []);
