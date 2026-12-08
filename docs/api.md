@@ -26,6 +26,7 @@ Mounting the same element twice returns the existing explorer.
 | `height` | `data-height` | The map height, as a number in px or a CSS length. Default: `min(690px, 75vh)`. |
 | `hash` | `data-hash` | Whether the open node is kept in the URL hash. Default: on for the first explorer on the page only. |
 | `hashPrefix` | `data-hash-prefix` | Gives each explorer its own hash. With prefix `web` the links are `#web/area/topic` and `#web-all-items`; without one they are `#/area/topic` and `#all-items`. |
+| `wheel` | `data-wheel="scroll"` | What the mouse wheel does over the map. Default `'zoom'`: it zooms toward the pointer. `'scroll'`: it scrolls the map, and Ctrl + wheel zooms. A trackpad pinch zooms in both. |
 | `shortcuts` | `data-shortcuts="false"` | Turns off the page-wide `/`, `F` and `Esc` keys for this explorer. |
 | `ariaLabel` | `data-label` | The accessible name of the map. Default: the title. |
 | `onLoad(explorer, stats)` | — | Called once the data is drawn. |

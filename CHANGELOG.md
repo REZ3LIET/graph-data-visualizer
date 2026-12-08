@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Mouse wheel zooms toward the pointer, and a trackpad pinch zooms too. Set `wheel: 'scroll'` (`data-wheel="scroll"`) to have the wheel scroll the map instead, with Ctrl + wheel to zoom.
+- Drag to pan works from anywhere on the map, including on a box. A press that doesn't move is still a click.
 - Markdown: headings deeper than `######` (`#######`, …) are read as deeper levels. Before, such a line became an item named "####### …" and its description went to the heading above.
 
 ## 0.1.0 — 2026-12-06

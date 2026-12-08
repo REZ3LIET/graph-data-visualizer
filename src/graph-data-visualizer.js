@@ -539,7 +539,7 @@
       this.sizer = h('div', { class: 'gx-sizer' }, this.canvas);
       this.empty = h('p', { class: 'gx-empty', hidden: true }, 'No matches.');
       this.viewport = h('div', { class: 'gx-viewport', 'aria-label': 'Map' }, this.sizer, this.empty,
-        h('p', { class: 'gx-hint' }, h('span', { 'aria-hidden': 'true' }, '↔'), ' Drag to pan · Click a box for details · +/× opens a branch'));
+        h('p', { class: 'gx-hint' }, h('span', { 'aria-hidden': 'true' }, '↔'), this.options.wheel === 'scroll' ? ' Drag to pan · Ctrl + scroll to zoom · Click a box for details · +/× opens a branch' : ' Drag to pan · Scroll to zoom · Click a box for details · +/× opens a branch'));
 
       this.crumbs = h('nav', { class: 'gx-crumbs', 'aria-label': 'Breadcrumb' });
       this.title = h('h2', { id: `${id}-title`, tabindex: '-1' });
@@ -591,22 +591,55 @@
         if (['ArrowRight', '+', '='].includes(event.key) && this.kidsOf(node).length && !open) { event.preventDefault(); this.toggle(node); }
         if (['ArrowLeft', '-'].includes(event.key) && open) { event.preventDefault(); this.toggle(node); }
       });
-      // pan by dragging the background
+      // pan by dragging, from the background or from a box. A press that moves less than
+      // DRAG_START px is still a click, so boxes and their +/× buttons keep working.
+      const DRAG_START = 5;
       let pan = null;
       on(this.viewport, 'pointerdown', event => {
-        if (event.target.closest('.gx-node') || event.button !== 0) return;
-        pan = { x: event.clientX, y: event.clientY, left: this.viewport.scrollLeft, top: this.viewport.scrollTop };
-        this.viewport.classList.add('is-panning');
-        this.viewport.setPointerCapture(event.pointerId);
+        if (event.button !== 0 || event.pointerType === 'touch') return; // touch pans natively
+        pan = { id: event.pointerId, x: event.clientX, y: event.clientY, left: this.viewport.scrollLeft, top: this.viewport.scrollTop, moved: false };
       });
       on(this.viewport, 'pointermove', event => {
-        if (!pan) return;
-        this.viewport.scrollLeft = pan.left - (event.clientX - pan.x);
-        this.viewport.scrollTop = pan.top - (event.clientY - pan.y);
+        if (!pan || event.pointerId !== pan.id) return;
+        const dx = event.clientX - pan.x;
+        const dy = event.clientY - pan.y;
+        if (!pan.moved) {
+          if (Math.hypot(dx, dy) < DRAG_START) return;
+          pan.moved = true;
+          this.viewport.classList.add('is-panning');
+          this.viewport.setPointerCapture(event.pointerId);
+        }
+        this.viewport.scrollLeft = pan.left - dx;
+        this.viewport.scrollTop = pan.top - dy;
       });
-      const endPan = () => { pan = null; this.viewport.classList.remove('is-panning'); };
+      let swallowClick = false;
+      const endPan = () => {
+        if (pan?.moved) {
+          // the click that ends a drag must not open the box it started on
+          swallowClick = true;
+          setTimeout(() => { swallowClick = false; }, 0);
+        }
+        pan = null;
+        this.viewport.classList.remove('is-panning');
+      };
       on(this.viewport, 'pointerup', endPan);
       on(this.viewport, 'pointercancel', endPan);
+      this.viewport.addEventListener('click', event => {
+        if (swallowClick) { event.stopPropagation(); event.preventDefault(); swallowClick = false; }
+      }, true);
+      // mouse wheel zooms toward the pointer (a trackpad pinch arrives as ctrl + wheel and
+      // zooms too); with wheel: 'scroll' a plain wheel scrolls the map instead
+      this.viewport.addEventListener('wheel', event => {
+        if (this.options.wheel === 'scroll' && !event.ctrlKey) return;
+        event.preventDefault();
+        const lines = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? this.viewport.clientHeight : 1;
+        // a pinch sends many small deltas, a mouse notch one large one: cap each step so
+        // Ctrl + mouse wheel doesn't jump (at most ~13% per event either way)
+        const cap = event.ctrlKey ? 12 : 120;
+        const delta = Math.max(-cap, Math.min(cap, event.deltaY * lines));
+        const factor = Math.exp(-delta * (event.ctrlKey ? 0.01 : 0.0018));
+        this.setZoom(this.state.zoom * factor, { x: event.clientX, y: event.clientY });
+      }, { passive: false });
       if (typeof ResizeObserver !== 'undefined') {
         let last = '';
         this.resizeObserver = new ResizeObserver(() => {
@@ -846,15 +879,22 @@
       this.sizer.style.height = `${Math.max(viewport.clientHeight, state.height * state.zoom)}px`;
     }
 
-    setZoom(value) {
+    // Zooms keeping one point still: the screen point `at` ({x, y} client coordinates), or the
+    // middle of the map when it is left out.
+    setZoom(value, at) {
       const { state, viewport } = this;
       const previous = state.zoom;
-      const cx = viewport.scrollLeft + viewport.clientWidth / 2;
-      const cy = viewport.scrollTop + viewport.clientHeight / 2;
-      state.zoom = Math.max(0.18, Math.min(1.4, value));
+      const zoom = Math.max(0.18, Math.min(1.4, value));
+      if (zoom === previous) return;
+      const box = viewport.getBoundingClientRect();
+      const ox = at ? at.x - box.left : viewport.clientWidth / 2;
+      const oy = at ? at.y - box.top : viewport.clientHeight / 2;
+      const cx = viewport.scrollLeft + ox;
+      const cy = viewport.scrollTop + oy;
+      state.zoom = zoom;
       this.applyZoom();
-      viewport.scrollLeft = cx * (state.zoom / previous) - viewport.clientWidth / 2;
-      viewport.scrollTop = cy * (state.zoom / previous) - viewport.clientHeight / 2;
+      viewport.scrollLeft = cx * (zoom / previous) - ox;
+      viewport.scrollTop = cy * (zoom / previous) - oy;
     }
 
     fitMap() {
@@ -1279,6 +1319,7 @@
       hash: d.hash == null ? undefined : d.hash !== 'false',
       hashPrefix: d.hashPrefix,
       shortcuts: d.shortcuts !== 'false',
+      wheel: d.wheel,
     };
   };
 
