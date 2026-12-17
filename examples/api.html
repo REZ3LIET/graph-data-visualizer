@@ -12,7 +12,7 @@
   <main>
     <nav><a href="index.html">← All examples</a></nav>
     <h1>JavaScript API, two explorers on one page</h1>
-    <p class="lead">The first explorer is mounted from a data object; the second loads a file and keeps its open node in the URL hash under its own prefix (<code>#web/…</code>). The page-wide keys (/, F, Esc) go to whichever explorer you used last.</p>
+    <p class="lead">The first explorer is mounted from a data object; the second loads a file and starts with a tag filter. The page-wide keys (/, F, Esc) go to whichever explorer you used last.</p>
     <div id="first" data-theme="dark"></div>
     <p class="stats" id="events">Events appear here.</p>
     <div id="second"></div>
@@ -20,7 +20,6 @@
       document.addEventListener("DOMContentLoaded", () => {
         GraphDataVisualizer.mount("#first", {
           height: 420,
-          hash: false,
           labels: { item: "planet", items: "planets" },
           data: {
             title: "Solar system",
@@ -41,15 +40,15 @@
         });
         const second = GraphDataVisualizer.mount("#second", {
           headings: "data/web-headings.md", items: "data/web-items.csv",
-          hashPrefix: "web", hash: true, labels: { item: "technology", items: "technologies" }
+          labels: { item: "technology", items: "technologies" }
         });
         const log = document.getElementById("events");
         document.addEventListener("gx:select", e => { log.textContent = "Selected: " + e.detail.label + " (" + e.detail.id + ")"; });
         second.ready.then(x => x.setTags(["api"]));
       });
     </script>
-    <pre>GraphDataVisualizer.mount("#first", { data: { title, nodes, links }, labels: { item: "planet" }, hash: false });
-const second = GraphDataVisualizer.mount("#second", { headings: "…md", items: "…csv", hashPrefix: "web" });
+    <pre>GraphDataVisualizer.mount("#first", { data: { title, nodes, links }, labels: { item: "planet" } });
+const second = GraphDataVisualizer.mount("#second", { headings: "…md", items: "…csv" });
 second.ready.then(x =&gt; x.setTags(["api"]));
 element.addEventListener("gx:select", e =&gt; console.log(e.detail));</pre>
   </main>

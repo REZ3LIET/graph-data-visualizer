@@ -475,8 +475,6 @@
       this.el = container;
       this.options = options;
       this.id = `gx${uid += 1}`;
-      this.hash = options.hash ?? !instances.some(i => i.hash);
-      this.hashPrefix = options.hashPrefix ?? '';
       this.state = {
         expanded: new Set(), matches: new Set(), selectedId: null, zoom: 1, width: 900, height: 620, entries: [],
         tags: new Set(), tagMode: 'any',
@@ -515,7 +513,8 @@
       this.search = h('input', { type: 'search', placeholder: 'Search', autocomplete: 'off', 'aria-label': 'Search the map' });
       this.visibleCount = h('span', {}, '0');
       this.allButton = btn('gx-all', `All ${L.items}`, { hidden: true });
-      this.toggleAll = btn('gx-toggle-all', 'Expand all');
+      this.expandAll = btn('gx-expand-all', 'Expand all');
+      this.collapseAll = btn('gx-collapse-all', 'Collapse all');
       this.fsButton = h('button', { type: 'button', class: 'gx-fs', 'aria-pressed': 'false', title: 'Fullscreen (F)', html: ICON_FS });
       this.fsLabel = h('span', { class: 'gx-fs-label' }, 'Fullscreen');
       this.fsButton.append(this.fsLabel);
@@ -544,17 +543,16 @@
       this.crumbs = h('nav', { class: 'gx-crumbs', 'aria-label': 'Breadcrumb' });
       this.title = h('h2', { id: `${id}-title`, tabindex: '-1' });
       this.meta = h('p', { class: 'gx-meta' });
-      this.copyButton = btn('gx-copy', 'Copy section link', { hidden: !this.hash });
       this.closeButton = btn('gx-close', '×', { 'aria-label': 'Close details' });
       this.drawerBody = h('div', { class: 'gx-drawer-body' });
       this.drawer = h('aside', { class: 'gx-drawer', 'aria-live': 'polite', 'aria-labelledby': `${id}-title`, hidden: true },
-        this.closeButton, h('div', { class: 'gx-drawer-head' }, this.crumbs, this.title, this.meta, this.copyButton), this.drawerBody);
+        this.closeButton, h('div', { class: 'gx-drawer-head' }, this.crumbs, this.title, this.meta), this.drawerBody);
 
       this.explorer = h('div', { class: 'gx-explorer' },
         h('div', { class: 'gx-bar' },
           h('label', { class: 'gx-search', html: ICON_SEARCH }, this.search, h('kbd', {}, '/')),
           h('p', { class: 'gx-visible' }, this.visibleCount, ' visible nodes'),
-          h('div', { class: 'gx-actions' }, this.allButton, this.toggleAll, h('span', { class: 'gx-divider', 'aria-hidden': 'true' }),
+          h('div', { class: 'gx-actions' }, this.allButton, this.expandAll, this.collapseAll, h('span', { class: 'gx-divider', 'aria-hidden': 'true' }),
             this.zoomOut, this.fitButton, this.zoomIn, h('span', { class: 'gx-divider', 'aria-hidden': 'true' }), this.fsButton)),
         this.tagBar,
         h('div', { class: 'gx-shell' }, this.viewport, this.drawer));
@@ -565,7 +563,8 @@
     bindEvents() {
       const on = (el, type, fn) => el.addEventListener(type, fn);
       on(this.allButton, 'click', () => this.showAll());
-      on(this.toggleAll, 'click', () => this.setAll(this.toggleAll.textContent === 'Expand all'));
+      on(this.expandAll, 'click', () => this.setAll(true));
+      on(this.collapseAll, 'click', () => this.setAll(false));
       on(this.search, 'input', () => this.runSearch(this.search.value));
       on(this.zoomIn, 'click', () => this.setZoom(this.state.zoom + 0.12));
       on(this.zoomOut, 'click', () => this.setZoom(this.state.zoom - 0.12));
@@ -574,10 +573,6 @@
       on(this.tagMode, 'click', () => { this.state.tagMode = this.state.tagMode === 'any' ? 'all' : 'any'; this.applyTagFilter(); });
       on(this.tagClear, 'click', () => { this.state.tags.clear(); this.applyTagFilter(); });
       on(this.fsButton, 'click', () => (this.isFullscreen() ? this.exitFullscreen() : this.enterFullscreen()));
-      on(this.copyButton, 'click', async () => {
-        try { await navigator.clipboard.writeText(location.href); this.copyButton.textContent = 'Link copied'; } catch { this.copyButton.textContent = 'Copy unavailable'; }
-        setTimeout(() => { this.copyButton.textContent = 'Copy section link'; }, 1800);
-      });
       // the page-wide keys (/, F, Esc) go to the explorer used last
       const activate = () => { activeInstance = this; };
       on(this.el, 'pointerdown', activate);
@@ -648,10 +643,6 @@
         });
         this.resizeObserver.observe(this.viewport);
       }
-      this.onHash = () => this.restoreFromHash();
-      if (this.hash) window.addEventListener('hashchange', this.onHash);
-      this.onFsChange = () => { if (!document.fullscreenElement && this.isFullscreen()) this.setFullscreenUI(false); };
-      document.addEventListener('fullscreenchange', this.onFsChange);
       bindKeys();
     }
 
@@ -702,7 +693,6 @@
       this.visibleIds = null;
       this.renderTagBar();
       this.render();
-      this.restoreFromHash();
 
       const groups = [...this.byId.values()].filter(n => n.kind === 'group' && n.depth > 0);
       const stats = {
@@ -859,8 +849,6 @@
       }));
 
       this.visibleCount.textContent = entries.length;
-      const all = this.branchIds();
-      this.toggleAll.textContent = all.length && all.every(id => state.expanded.has(id)) ? 'Collapse all' : 'Expand all';
       this.applyZoom();
       if (refocus) {
         const el = this.nodeEl(refocus.id);
@@ -1152,12 +1140,7 @@
     }
 
     // '#/area/topic' and '#all-items'; with a prefix: '#web/area/topic' and '#web-all-items'
-    hashFor(view) {
-      return view === 'all' ? `#${this.hashPrefix ? `${this.hashPrefix}-` : ''}all-${slugify(this.labels.items)}` : `#${this.hashPrefix}/${view}`;
-    }
-    ownsHash() { return location.hash === this.hashFor('all') || location.hash.startsWith(`#${this.hashPrefix}/`); }
-
-    openDrawer({ title, crumbs, meta, hue, body }, view, { keepScroll = false, updateHash = true } = {}) {
+    openDrawer({ title, crumbs, meta, hue, body }, { keepScroll = false } = {}) {
       const scrollTop = this.drawer.scrollTop;
       this.drawer.hidden = false;
       this.drawer.style.setProperty('--gx-hue', hue);
@@ -1165,7 +1148,6 @@
       this.title.textContent = title;
       this.meta.textContent = meta;
       this.drawerBody.replaceChildren(...body.flat(Infinity).filter(Boolean));
-      if (this.hash && updateHash && view != null) history.replaceState(null, '', this.hashFor(view));
       if (keepScroll) { this.drawer.scrollTop = scrollTop; return; }
       this.drawer.scrollTop = 0;
       this.title.focus({ preventScroll: true });
@@ -1173,8 +1155,8 @@
 
     viewFor(node) { return { ...(node.kind === 'item' ? this.itemView(node) : this.groupView(node)), hue: node.depth ? this.hueOf(node) : 195 }; }
 
-    // Public: open a node's details. Accepts a tree node or its id (the path in the URL hash).
-    select(nodeOrId, { scroll = false, updateHash = true } = {}) {
+    // Public: open a node's details. Accepts a tree node or its id (its path, e.g. "area/topic").
+    select(nodeOrId, { scroll = false } = {}) {
       const node = typeof nodeOrId === 'string' ? this.byId.get(nodeOrId) : nodeOrId;
       if (!node) return;
       const { state } = this;
@@ -1183,7 +1165,7 @@
       this.ancestors(node).forEach(a => state.expanded.add(a.id));
       if (this.kidsOf(node).length) state.expanded.add(node.id);
       if (this.beforeSearch) this.ancestors(node).concat(node).forEach(a => this.beforeSearch.add(a.id));
-      this.openDrawer(this.viewFor(node), node.id, { updateHash });
+      this.openDrawer(this.viewFor(node));
       this.render();
       this.reveal(node, { force: scroll });
       this.options.onSelect?.(node, this);
@@ -1205,19 +1187,19 @@
     }
 
     // Public: open the list of every item.
-    showAll({ updateHash = true } = {}) {
+    showAll() {
       this.state.selectedId = null;
       this.drawerView = 'all';
-      this.openDrawer(this.allView(), 'all', { updateHash });
+      this.openDrawer(this.allView());
       this.render();
     }
 
     refreshDrawer() {
       if (this.drawer.hidden || this.drawerView == null) return;
-      if (this.drawerView === 'all') { this.openDrawer(this.allView(), null, { keepScroll: true }); return; }
+      if (this.drawerView === 'all') { this.openDrawer(this.allView(), { keepScroll: true }); return; }
       const node = this.byId.get(this.drawerView);
       if (!node || !this.isShown(node)) { this.closeDrawer({ refocus: false }); return; }
-      this.openDrawer(this.viewFor(node), null, { keepScroll: true });
+      this.openDrawer(this.viewFor(node), { keepScroll: true });
     }
 
     closeDrawer({ refocus = true } = {}) {
@@ -1226,25 +1208,14 @@
       this.drawer.hidden = true;
       this.drawerView = null;
       this.state.selectedId = null;
-      if (this.hash && this.ownsHash()) history.replaceState(null, '', location.pathname + location.search);
       this.render();
       if (refocus && id != null) this.nodeEl(id)?.querySelector('.gx-node-main')?.focus({ preventScroll: true });
     }
 
-    restoreFromHash() {
-      if (!this.hash || !this.root) return;
-      if (location.hash === this.hashFor('all')) { this.showAll({ updateHash: false }); return; }
-      const prefix = `#${this.hashPrefix}/`;
-      if (!location.hash.startsWith(prefix)) return;
-      const node = this.byId.get(decodeURIComponent(location.hash.slice(prefix.length)));
-      if (!node) return;
-      this.select(node, { updateHash: false });
-      requestAnimationFrame(() => this.reveal(node));
-    }
-
     // ---------- fullscreen ----------
-    // Uses the Fullscreen API when available; otherwise (e.g. iPhone Safari) the explorer is pinned
-    // over the window with CSS and <html> gets "gx-fullscreen-lock" so the page can't scroll.
+    // The explorer fills the browser window with CSS, and <html> gets "gx-fullscreen-lock" so the
+    // page can't scroll. The browser's Fullscreen API is not used on purpose: it can exit when the
+    // user switches tab or window, and this must stay until the user leaves it.
     isFullscreen() { return this.explorer.classList.contains('is-fullscreen'); }
     setFullscreenUI(on) {
       this.explorer.classList.toggle('is-fullscreen', on);
@@ -1254,20 +1225,12 @@
       this.fsButton.title = on ? 'Exit fullscreen (Esc)' : 'Fullscreen (F)';
       requestAnimationFrame(() => this.render());
     }
-    async enterFullscreen() {
-      this.setFullscreenUI(true);
-      try { await this.explorer.requestFullscreen?.({ navigationUI: 'hide' }); } catch { /* CSS fallback stays on */ }
-    }
-    async exitFullscreen() {
-      if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch { /* ignore */ } }
-      this.setFullscreenUI(false);
-    }
+    enterFullscreen() { this.setFullscreenUI(true); }
+    exitFullscreen() { this.setFullscreenUI(false); }
 
     // Public: remove the explorer and its listeners.
     destroy() {
       this.resizeObserver?.disconnect();
-      window.removeEventListener('hashchange', this.onHash);
-      document.removeEventListener('fullscreenchange', this.onFsChange);
       if (this.isFullscreen()) this.setFullscreenUI(false);
       const i = instances.indexOf(this);
       if (i >= 0) instances.splice(i, 1);
@@ -1294,7 +1257,7 @@
       }
       if (event.key !== 'Escape') return;
       if (!x.drawer.hidden) { x.closeDrawer(); return; }
-      if (x.isFullscreen() && !document.fullscreenElement && document.activeElement !== x.search) { x.exitFullscreen(); return; }
+      if (x.isFullscreen() && document.activeElement !== x.search) { x.exitFullscreen(); return; }
       if (document.activeElement === x.search) { x.search.value = ''; x.runSearch(''); x.search.blur(); }
     });
   }
@@ -1316,8 +1279,6 @@
       stats: d.stats,
       height: d.height,
       ariaLabel: d.label,
-      hash: d.hash == null ? undefined : d.hash !== 'false',
-      hashPrefix: d.hashPrefix,
       shortcuts: d.shortcuts !== 'false',
       wheel: d.wheel,
     };

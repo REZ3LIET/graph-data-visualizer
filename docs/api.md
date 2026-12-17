@@ -24,8 +24,6 @@ Mounting the same element twice returns the existing explorer.
 | `labels` | `data-item-label` (+ `data-item-label-plural`), `data-area-label`, `data-topic-label` | The words used in the interface. Defaults: `{ item: 'item', items: 'items', area: 'area', areas: 'areas', topic: 'topic', topics: 'topics', subtopic: 'sub-topic', subtopics: 'sub-topics', overview: 'overview', tag: 'tag', tags: 'tags' }`. A JSON file can also set `labels`. |
 | `stats` | `data-stats` | An element or selector that receives the summary text, e.g. "4 areas · 8 topics · 26 papers · 2 tags". |
 | `height` | `data-height` | The map height, as a number in px or a CSS length. Default: `min(690px, 75vh)`. |
-| `hash` | `data-hash` | Whether the open node is kept in the URL hash. Default: on for the first explorer on the page only. |
-| `hashPrefix` | `data-hash-prefix` | Gives each explorer its own hash. With prefix `web` the links are `#web/area/topic` and `#web-all-items`; without one they are `#/area/topic` and `#all-items`. |
 | `wheel` | `data-wheel="scroll"` | What the mouse wheel does over the map. Default `'zoom'`: it zooms toward the pointer. `'scroll'`: it scrolls the map, and Ctrl + wheel zooms. A trackpad pinch zooms in both. |
 | `shortcuts` | `data-shortcuts="false"` | Turns off the page-wide `/`, `F` and `Esc` keys for this explorer. |
 | `ariaLabel` | `data-label` | The accessible name of the map. Default: the title. |
@@ -37,10 +35,10 @@ Mounting the same element twice returns the existing explorer.
 | Member | Description |
 |---|---|
 | `ready` | A promise that resolves to the explorer once the data is drawn, and rejects if loading fails. |
-| `select(id)` | Opens a node's panel. The `id` is its path, as in the hash: `area/topic/item`. The root is `''`. |
+| `select(id)` | Opens a node's panel. The `id` is its path: `area/topic/item`. The root is `''`. |
 | `showAll()` | Opens the "All items" list. |
 | `setTags(['a', 'b'], 'any' or 'all')` | Sets the tag filter. `[]` clears it. |
-| `closeDrawer()`, `fitMap()`, `setAll(true or false)`, `setZoom(n)` | Control the view. |
+| `closeDrawer()`, `fitMap()`, `setAll(true or false)`, `setZoom(n)` | Control the view. `setAll` expands or collapses every branch. |
 | `enterFullscreen()`, `exitFullscreen()` | Control fullscreen. |
 | `graph` | The parsed graph model. |
 | `stats` | `{ areas, topics, items, tags, links }`. |
@@ -68,7 +66,7 @@ GX.parse.csv(text);                      // CSV text to an array of rows
 
 ## Fullscreen
 
-The explorer uses the browser's Fullscreen API. Where that is missing, as on iPhone Safari, it falls back to pinning itself over the window with CSS. In the fallback, `<html>` gets the class `gx-fullscreen-lock`.
+Fullscreen fills the browser window, using CSS. It doesn't use the browser's Fullscreen API, so it stays on when you switch tabs or windows, until you press `Esc`, `F` or **Exit**. Reloading the page also leaves it. While it is on, `<html>` gets the class `gx-fullscreen-lock`.
 
 The explorer's z-index (`--gx-z-fullscreen`, default 5000) only counts within its stacking context. If an ancestor creates one (for example `main { position: relative; z-index: 1 }`), raise that ancestor while the lock class is on:
 

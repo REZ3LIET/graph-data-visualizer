@@ -2,10 +2,9 @@
 
 An interactive mind-map explorer for taxonomies and knowledge graphs. Add one JavaScript file and one CSS file to any page, point it at a markdown, CSV or JSON file, and get:
 
-- a mind map you can expand, collapse, zoom, pan and open fullscreen
+- a mind map you can expand, collapse, zoom, pan and open over the whole browser window
 - a side panel for every node, showing its description, fields, tags, related nodes and where it sits
 - search and a tag filter ("match any" or "match all")
-- shareable links to any node, kept in the URL hash
 
 It has no dependencies and no build step. It works on GitHub Pages or any static host.
 
@@ -79,7 +78,7 @@ The defaults follow the visitor's light or dark preference. Add `data-theme="lig
 | Key | Action |
 |---|---|
 | `/` | Focus search |
-| `F` | Toggle fullscreen |
+| `F` | Toggle fullscreen (fills the browser window) |
 | `Esc` | Close the panel, then exit fullscreen, then clear search |
 | `→` or `+`, `←` or `−` | Open or close the focused branch |
 

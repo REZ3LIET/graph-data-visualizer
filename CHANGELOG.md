@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fullscreen fills the browser window instead of using the browser's Fullscreen API, so it stays on when you switch tabs or windows.
+- **Removed:** URL-hash links. Opening a node no longer changes the URL, and a reload always starts from the initial map. The `hash` and `hashPrefix` options (`data-hash`, `data-hash-prefix`) and the "Copy section link" button are gone; leftover attributes are ignored.
+- "Expand all" and "Collapse all" are separate buttons that are always shown, so you can collapse after opening a single branch.
 - Mouse wheel zooms toward the pointer, and a trackpad pinch zooms too. Set `wheel: 'scroll'` (`data-wheel="scroll"`) to have the wheel scroll the map instead, with Ctrl + wheel to zoom.
 - Drag to pan works from anywhere on the map, including on a box. A press that doesn't move is still a click.
 - Markdown: headings deeper than `######` (`#######`, …) are read as deeper levels. Before, such a line became an item named "####### …" and its description went to the heading above.
