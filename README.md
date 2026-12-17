@@ -56,6 +56,8 @@ Set options as `data-*` attributes, or pass them to `GraphDataVisualizer.mount(e
 - `data-title` labels the root when the data has no title.
 - `data-stats` names an element that receives a summary such as "4 areas · 8 topics · 26 papers".
 
+- `data-wheel="scroll"` makes the mouse wheel scroll the map instead of zooming it. Use it when the map sits in a long page.
+
 The full list of options, methods and events is in [docs/api.md](docs/api.md).
 
 ## Theming
@@ -73,16 +75,25 @@ The colours come from CSS variables. Set them on `.gx` to match your site:
 
 The defaults follow the visitor's light or dark preference. Add `data-theme="light"` or `data-theme="dark"` to the element to force one. All the variables are listed at the top of `src/graph-data-visualizer.css`.
 
-## Keyboard
+## Controls
 
-| Key | Action |
+| Mouse or trackpad | Action |
+|---|---|
+| Wheel or pinch | Zoom toward the pointer |
+| Drag, from the background or a box | Pan |
+| Click a box | Open its details |
+| Click `+` or `×` on a box | Open or close the branch |
+
+The toolbar has **Expand all**, **Collapse all**, zoom, **Fit** and **Fullscreen**. Fullscreen fills the browser window and stays on when you switch tabs or windows. Reloading the page resets the map to its starting view.
+
+| Keyboard | Action |
 |---|---|
 | `/` | Focus search |
 | `F` | Toggle fullscreen (fills the browser window) |
 | `Esc` | Close the panel, then exit fullscreen, then clear search |
 | `→` or `+`, `←` or `−` | Open or close the focused branch |
 
-With several explorers on a page, these keys apply to the one used last.
+With several explorers on a page, the `/`, `F` and `Esc` keys apply to the one used last.
 
 ## Development
 
